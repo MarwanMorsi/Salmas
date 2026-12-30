@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salma's Wishlist</title>
+  <style>
+    :root {
+      --ink: #54213f;
+      --muted: #8b526f;
+      --paper: #fa39b7;
+      --accent: #a92d73;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 14% 12%, rgba(255,255,255,.30), transparent 34%),
+        radial-gradient(ellipse at 88% 82%, rgba(255,220,241,.35), transparent 32%),
+        linear-gradient(145deg, #fa39b7 0%, #f45ab6 48%, #e93b9f 100%);
+      font-family: Georgia, "Times New Roman", serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+    header { text-align: center; padding: 48px 20px 16px; }
+    h1 {
+      margin: 0;
+      color: #fff9fd;
+      font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+      font-weight: 400;
+      letter-spacing: .025em;
+      text-shadow: 0 3px 18px rgba(111, 20, 75, .16);
+    }
+    .subtitle {
+      margin: 10px 0 0;
+      color: rgba(255,255,255,.88);
+      font: 11px/1.5 Arial, sans-serif;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+    main {
+      width: min(100%, 1050px);
+      padding: 22px 20px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .stage {
+      width: 100%;
+      height: min(58vw, 440px);
+      min-height: 280px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1000px;
+      margin: 8px 0 14px;
+      border: 1px solid rgba(255,255,255,.48);
+      border-radius: 34px;
+      background: rgba(255, 248, 252, .24);
+      box-shadow: 0 22px 60px rgba(116, 24, 78, .13), inset 0 1px 0 rgba(255,255,255,.3);
+      backdrop-filter: blur(10px);
+    }
+    .item-card {
+      position: absolute;
+      width: min(42vw, 330px);
+      height: min(48vw, 350px);
+      min-width: 220px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,.85);
+      border-radius: 24px;
+      background: rgba(255,255,255,.91);
+      box-shadow: 0 16px 42px rgba(112, 26, 77, .18);
+      transition: transform .75s cubic-bezier(.2,.75,.25,1), opacity .75s ease, filter .75s ease;
+      will-change: transform, opacity;
+    }
+    .item-card img {
+      width: 100%;
+      height: calc(100% - 42px);
+      object-fit: contain;
+      display: block;
+      mix-blend-mode: multiply;
+    }
+    .item-card .item-name {
+      color: #71304f;
+      font: 600 11px/1.4 Arial, sans-serif;
+      letter-spacing: .14em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .item-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      color: #a92d73;
+      font: 700 11px Arial, sans-serif;
+      letter-spacing: .08em;
+      min-height: 18px;
+    }
+    .item-status .status-check {
+      font-size: 14px;
+      line-height: 1;
+    }
+    .item-card.current { z-index: 3; opacity: 1; transform: translateX(0) scale(1); filter: none; }
+    .item-card.previous { z-index: 2; opacity: .42; transform: translateX(-310px) scale(.55); filter: blur(.3px); }
+    .item-card.next { z-index: 2; opacity: .42; transform: translateX(310px) scale(.55); filter: blur(.3px); }
+    .item-card.hidden-left { opacity: 0; transform: translateX(-520px) scale(.4); }
+    .item-card.hidden-right { opacity: 0; transform: translateX(520px) scale(.4); }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 4px;
+    }
+    button {
+      border: 1px solid rgba(255,255,255,.75);
+      background: rgba(255,255,255,.88);
+      color: #7a2855;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 19px;
+      transition: background .2s, color .2s, border-color .2s;
+    }
+    button:hover { background: #7a2855; color: white; border-color: #7a2855; transform: translateY(-2px); }
+    #pauseButton { width: auto; border-radius: 30px; padding: 0 20px; font: 11px Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+    .counter { margin-top: 18px; font: 600 11px Arial, sans-serif; color: #fff8fc; letter-spacing: .2em; }
+    .progress {
+      width: min(220px, 55vw);
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255,255,255,.4);
+      margin-top: 12px;
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; width: 0; background: #fff; border-radius: inherit; }
+    .hint { margin-top: 30px; color: rgba(255,255,255,.88); font: 11px Arial, sans-serif; letter-spacing: .06em; text-align: center; }
+    @media (max-width: 650px) {
+      header { padding-top: 32px; }
+      .stage { height: 340px; min-height: 340px; }
+      .item-card { width: 235px; height: 290px; min-width: 0; min-height: 0; }
+      .item-card.previous { transform: translateX(-155px) scale(.55); }
+      .item-card.next { transform: translateX(155px) scale(.55); }
+      .item-card.hidden-left { transform: translateX(-300px) scale(.4); }
+      .item-card.hidden-right { transform: translateX(300px) scale(.4); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .item-card, button { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Salma's Wishlist</h1>
+    <p class="subtitle">"البطل بطل من غير مصروف" <br>  رفاعي الدسوقي -</p>
+  </header>
+
+  <main>
+    <section class="stage" id="stage" aria-label="Wishlist carousel"></section>
+    <div class="controls">
+      <button id="previousButton" aria-label="Previous item">&#8592;</button>
+      <button id="pauseButton" aria-label="Pause slideshow">Pause</button>
+      <button id="nextButton" aria-label="Next item">&#8594;</button>
+    </div>
+    <div class="counter" id="counter">01 / 04</div>
+    <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    <p class="hint">🎀اللهم باركلي اصل سلمى فشختنى🎀</p>
+  </main>
+
+  <script>
+    /*
+      ADD YOUR WISHLIST ITEMS HERE.
+      Copy one item line, paste it underneath, and change the image and name.
+
+      { image: "images/item-name.jpg", name: "Item name" },
+      You can also use a full image URL instead of a local image path.
+    */
+    const wishlistItems = [
+      { image: "Images/PJ.png", name: "Pink Jacket", done: false },
+      { image: "Images/Bs.png", name: "Brown Set", done: false },
+      { image: "Images/gsp.png", name: "Grey Sweatpants", done: true },
+      { image: "Images/Clogs.png", name: "Clogs (multi color)", done: false },
+{ image: "Images/DC.png", name: "Digital Camera", done: false },
+{ image: "Images/1999fhshoes.png", name: "Shoes", done: false },
+{ image: "Images/Case.png", name: "Case", done: true },
+{ image: "Images/SB.png", name: "Shoulder Bag", done: false },
+{ image: "Images/CM.png", name: "Car Mat", done: false },
+{ image: "Images/RC.png", name: "Redbull Cup", done: false },
+{ image: "Images/Eilik.png", name: "Eilik", done: false },
+{ image: "Images/BB.png", name: "Black No-Buckle Belt", done: false },
+{ image: "Images/OBC.png", name: "Owala", done: false },
+{ image: "Images/MLC.png", name: "Mosaic Light Cube", done: false },
+    ];
+
+    const stage = document.getElementById("stage");
+    const counter = document.getElementById("counter");
+    const progressFill = document.getElementById("progressFill");
+    const pauseButton = document.getElementById("pauseButton");
+    const DISPLAY_TIME = 4500; // Change this to control how long each item stays (milliseconds).
+
+    let currentIndex = 0;
+    let isPaused = false;
+    let startedAt = Date.now();
+    let elapsedBeforePause = 0;
+    let animationFrame;
+
+    function makeCard(item, position) {
+      const card = document.createElement("article");
+      card.className = `item-card ${position}`;
+      const img = document.createElement("img");
+      img.src = item.image;
+      img.alt = item.name || "Wishlist item";
+      img.loading = "eager";
+      img.onerror = () => {
+        img.removeAttribute("src");
+        img.alt = "Image not found — check the image path";
+        card.classList.add("image-error");
+      };
+      const name = document.createElement("div");
+      name.className = "item-name";
+      name.textContent = item.name || "Wishlist item";
+
+      if (item.done) {
+        const status = document.createElement("div");
+        status.className = "item-status";
+        const check = document.createElement("span");
+        check.className = "status-check";
+        check.textContent = "✓";
+        const doneLabel = document.createElement("span");
+        doneLabel.textContent = "Bought";
+        status.append(check, doneLabel);
+        card.append(img, name, status);
+      } else {
+        card.append(img, name);
+      }
+      return card;
+    }
+
+    function render(direction = "next") {
+      stage.replaceChildren();
+      if (!wishlistItems.length) {
+        stage.textContent = "Add your first item in the wishlistItems list.";
+        counter.textContent = "00 / 00";
+        return;
+      }
+      const total = wishlistItems.length;
+      const previousIndex = (currentIndex - 1 + total) % total;
+      const nextIndex = (currentIndex + 1) % total;
+
+      if (total > 1) stage.append(makeCard(wishlistItems[previousIndex], "previous"));
+      stage.append(makeCard(wishlistItems[currentIndex], "current"));
+      if (total > 2) stage.append(makeCard(wishlistItems[nextIndex], "next"));
+
+      counter.textContent = `${String(currentIndex + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+      progressFill.style.width = "0%";
+      elapsedBeforePause = 0;
+      startedAt = Date.now();
+    }
+
+    function goNext() {
+      if (!wishlistItems.length) return;
+      currentIndex = (currentIndex + 1) % wishlistItems.length;
+      render("next");
+    }
+    function goPrevious() {
+      if (!wishlistItems.length) return;
+      currentIndex = (currentIndex - 1 + wishlistItems.length) % wishlistItems.length;
+      render("previous");
+    }
+
+    function updateProgress() {
+      if (!isPaused && wishlistItems.length) {
+        const elapsed = elapsedBeforePause + Date.now() - startedAt;
+        const percent = Math.min(100, elapsed / DISPLAY_TIME * 100);
+        progressFill.style.width = `${percent}%`;
+        if (elapsed >= DISPLAY_TIME) goNext();
+      }
+      animationFrame = requestAnimationFrame(updateProgress);
+    }
+
+    document.getElementById("nextButton").addEventListener("click", goNext);
+    document.getElementById("previousButton").addEventListener("click", goPrevious);
+    pauseButton.addEventListener("click", () => {
+      isPaused = !isPaused;
+      if (isPaused) {
+        elapsedBeforePause += Date.now() - startedAt;
+        pauseButton.textContent = "Play";
+      } else {
+        startedAt = Date.now();
+        pauseButton.textContent = "Pause";
+      }
+    });
+
+    render();
+    updateProgress();
+  </script>
+</body>
+</html>
