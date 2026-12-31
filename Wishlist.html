@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -168,6 +169,7 @@
       overflow: hidden;
     }
     .progress-fill { height: 100%; width: 0; background: #fff; border-radius: inherit; }
+
     #hideBoughtButton {
       width: auto;
       min-width: 120px;
@@ -179,6 +181,53 @@
       letter-spacing: .10em;
       text-transform: uppercase;
     }
+
+    /* Small music player */
+    .mini-player {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 180px;
+      margin-top: 7px;
+      padding: 6px 8px;
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 10px;
+      box-shadow: 0 3px 12px rgba(112,26,77,.12);
+      backdrop-filter: blur(8px);
+    }
+    .mini-player img {
+      width: 30px;
+      height: 30px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .song-info {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      gap: 3px;
+    }
+    .song-info span { font: 600 12px Arial, sans-serif; color: #71304f; }
+    .song-info small { font: 10px Arial, sans-serif; color: #95647e; }
+    #musicToggle {
+      width: 25px;
+      height: 25px;
+      flex-shrink: 0;
+      border: none;
+      background: transparent;
+      color: #a52c70;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    #musicToggle:hover {
+      background: #f8e5ef;
+      color: #7a2855;
+      transform: none;
+    }
+
     .hint { margin-top: 30px; color: rgba(255,255,255,.88); font: 11px Arial, sans-serif; letter-spacing: .06em; text-align: center; }
     @media (max-width: 650px) {
       header { padding-top: 32px; }
@@ -200,20 +249,40 @@
     <p class="subtitle">البطل بطل من غير مصروف "  - رفاعي الدسوقي "</p>
   </header>
 
-<audio id="bg-music" autoplay loop>
-  <source src="myjinji.mp3" type="audio/mpeg">
-</audio>
+  <audio id="bg-music" autoplay loop>
+    <source src="myjinji.mp3" type="audio/mpeg">
+  </audio>
 
-<script>
-  const music = document.getElementById("bg-music");
-  music.volume = 0.5; // Optional: sets volume to 50%
+  <script>
+    const music = document.getElementById("bg-music");
+    music.volume = 0.5;
 
-    document.addEventListener("click", () => {
-    if (music.paused) {
-      music.play();
+    function updateMusicButton() {
+      const button = document.getElementById("musicToggle");
+      if (!button) return;
+      button.textContent = music.paused ? "▶" : "Ⅱ";
+      button.setAttribute("aria-label", music.paused ? "Play music" : "Pause music");
     }
-  }, { once: true });
-</script>
+
+    function toggleMusic() {
+      if (music.paused) {
+        music.play().catch(() => {});
+      } else {
+        music.pause();
+      }
+      updateMusicButton();
+    }
+
+    music.addEventListener("play", updateMusicButton);
+    music.addEventListener("pause", updateMusicButton);
+    document.addEventListener("DOMContentLoaded", updateMusicButton);
+
+    // Start music after the first page click if autoplay was blocked.
+    document.addEventListener("click", (event) => {
+      if (event.target.closest("#musicToggle")) return;
+      if (music.paused) music.play().catch(() => {});
+    }, { once: true });
+  </script>
 
   <main>
     <section class="stage" id="stage" aria-label="Wishlist carousel"></section>
@@ -224,57 +293,46 @@
     </div>
     <div class="counter" id="counter">01 / 04</div>
     <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+
     <button id="hideBoughtButton" type="button" aria-pressed="false">Hide Bought</button>
+
+    <div class="mini-player">
+      <img src="myjinjicover.png" alt="My Jinji cover">
+      <div class="song-info">
+        <span>My Jinji</span>
+        <small>Sunset Rollercoaster</small>
+      </div>
+      <button id="musicToggle" type="button" onclick="toggleMusic()" aria-label="Play music">▶</button>
+    </div>
+
     <p class="hint">🎀اللهم باركلي اصل سلمى فشختنى🎀</p>
   </main>
 
   <script>
-    /*
-      ADD YOUR WISHLIST ITEMS HERE.
-      Copy one item line, paste it underneath, and change the image and name.
-
-      { image: "images/item-name.jpg", name: "Item name", link: "https://store.com/product" },
-      The link is optional. You can also use a full image URL instead of a local image path.
-    */
     const wishlistItems = [
-
-{ image: "Bs.png", name: "Brown Set", done: false, link: "https://www.nothing-personal.com/products/np-58-zip-up-low-pwr"},
-
-{ image: "PJ.png", name: "Pink Jacket", done: false, link: ""},
-
-{ image: "gsp.png", name: "Grey Sweatpants", done: true, link: "https://rayoreg.com/products/sweatpants-grey"},
-
-{ image: "PF1.png", name: "Pink F1 Jacket", done: false, link: "https://jerseyasylum.com/product/ferrari-jacket-pink/"},
-
-{ image: "Clogs.png", name: "Clogs (multi color)", done: false, link: "https://shozanaa.com/products/clogs-black"},
-
-{ image: "DC.png", name: "Digital Camera", done: false, link: ""},
-
-{ image: "1999fhshoes.png", name: "Shoes", done: false, link: "https://1999fh.myshopify.com/products/c?variant=46944508182677"},
-
-{ image: "Case.png", name: "Case", done: true, link: "https://kartal.com.im/products/case-uv-72?variant=42380840534087"},
-
-{ image: "SB.png", name: "Shoulder Bag", done: false, link: "https://momo-eg.com/collections/best-sellers/products/w-sld029?variant=50642211733659"},
-
-{ image: "CM.png", name: "Car Mat", done: false, link: "https://samircaraccessories.com/products/premium-waterproof-car-mats?variant=47793797431514"},
-
-{ image: "RC.png", name: "Redbull Cup", done: false, link: "https://articastore.net/products/redbull-cup"},
-
-{ image: "Eilik.png", name: "Eilik", done: false, link: "https://echotecheg.com/product/eilik-robot-a-little-desktop-companion-pink/"},
-
-{ image: "BB.png", name: "Black No-Buckle Belt", done: false, link: "https://beltoun.store/products/belt"},
-
-{ image: "OBC.png", name: "Owala", done: false, link: "https://purplyeg.com/products/black-cheery"},
-
-{ image: "MLC.png", name: "Mosaic Light Cube", done: false, link: "https://one80eg.com/"},
-];
+      { image: "Bs.png", name: "Brown Set", done: false, link: "https://www.nothing-personal.com/products/np-58-zip-up-low-pwr" },
+      { image: "PJ.png", name: "Pink Jacket", done: false, link: "" },
+      { image: "gsp.png", name: "Grey Sweatpants", done: true, link: "https://rayoreg.com/products/sweatpants-grey" },
+      { image: "PF1.png", name: "Pink F1 Jacket", done: false, link: "https://jerseyasylum.com/product/ferrari-jacket-pink/" },
+      { image: "Clogs.png", name: "Clogs (multi color)", done: false, link: "https://shozanaa.com/products/clogs-black" },
+      { image: "DC.png", name: "Digital Camera", done: false, link: "" },
+      { image: "1999fhshoes.png", name: "Shoes", done: false, link: "https://1999fh.myshopify.com/products/c?variant=46944508182677" },
+      { image: "Case.png", name: "Case", done: true, link: "https://kartal.com.im/products/case-uv-72?variant=42380840534087" },
+      { image: "SB.png", name: "Shoulder Bag", done: false, link: "https://momo-eg.com/collections/best-sellers/products/w-sld029?variant=50642211733659" },
+      { image: "CM.png", name: "Car Mat", done: false, link: "https://samircaraccessories.com/products/premium-waterproof-car-mats?variant=47793797431514" },
+      { image: "RC.png", name: "Redbull Cup", done: false, link: "https://articastore.net/products/redbull-cup" },
+      { image: "Eilik.png", name: "Eilik", done: false, link: "https://echotecheg.com/product/eilik-robot-a-little-desktop-companion-pink/" },
+      { image: "BB.png", name: "Black No-Buckle Belt", done: false, link: "https://beltoun.store/products/belt" },
+      { image: "OBC.png", name: "Owala", done: false, link: "https://purplyeg.com/products/black-cheery" },
+      { image: "MLC.png", name: "Mosaic Light Cube", done: false, link: "https://one80eg.com/" }
+    ];
 
     const stage = document.getElementById("stage");
     const counter = document.getElementById("counter");
     const progressFill = document.getElementById("progressFill");
     const pauseButton = document.getElementById("pauseButton");
     const hideBoughtButton = document.getElementById("hideBoughtButton");
-    const DISPLAY_TIME = 4500; // Change this to control how long each item stays (milliseconds).
+    const DISPLAY_TIME = 4500;
 
     let currentIndex = 0;
     let hideBought = true;
@@ -283,13 +341,14 @@
     function getVisibleItems() {
       return hideBought ? wishlistItems.filter(item => !item.done) : wishlistItems;
     }
+
     let startedAt = Date.now();
     let elapsedBeforePause = 0;
-    let animationFrame;
 
     function makeCard(item, position) {
       const card = document.createElement("article");
       card.className = `item-card ${position}${position === "current" ? " entering" : ""}`;
+
       const img = document.createElement("img");
       img.src = item.image;
       img.alt = item.name || "Wishlist item";
@@ -299,43 +358,48 @@
         img.alt = "Image not found — check the image path";
         card.classList.add("image-error");
       };
+
       const name = document.createElement("div");
       name.className = "item-name";
       name.textContent = item.name || "Wishlist item";
 
-      let productLink = null;
+      let productLink;
 
-if (item.link) {
-    productLink = document.createElement("a");
-    productLink.className = "product-link";
-    productLink.href = item.link;
-    productLink.target = "_blank";
-    productLink.rel = "noopener noreferrer";
-    productLink.textContent = "View Product";
-} else {
-    productLink = document.createElement("span");
-    productLink.className = "product-link";
-    productLink.textContent = "No Store Found Yet";
-}
+      if (item.link) {
+        productLink = document.createElement("a");
+        productLink.className = "product-link";
+        productLink.href = item.link;
+        productLink.target = "_blank";
+        productLink.rel = "noopener noreferrer";
+        productLink.textContent = "View Product";
+      } else {
+        productLink = document.createElement("span");
+        productLink.className = "product-link";
+        productLink.textContent = "No Store Found Yet";
+      }
 
       if (item.done) {
         const status = document.createElement("div");
         status.className = "item-status";
+
         const check = document.createElement("span");
         check.className = "status-check";
         check.textContent = "✓";
+
         const doneLabel = document.createElement("span");
         doneLabel.textContent = "Bought";
+
         status.append(check, doneLabel);
         card.append(img, name, status);
       } else {
         card.append(img, name);
       }
-      if (productLink) card.append(productLink);
+
+      card.append(productLink);
       return card;
     }
 
-    function render(direction = "next") {
+    function render() {
       stage.replaceChildren();
       const visibleItems = getVisibleItems();
 
@@ -367,14 +431,14 @@ if (item.link) {
       const visibleItems = getVisibleItems();
       if (!visibleItems.length) return;
       currentIndex = (currentIndex + 1) % visibleItems.length;
-      render("next");
+      render();
     }
 
     function goPrevious() {
       const visibleItems = getVisibleItems();
       if (!visibleItems.length) return;
       currentIndex = (currentIndex - 1 + visibleItems.length) % visibleItems.length;
-      render("previous");
+      render();
     }
 
     function updateProgress() {
@@ -384,13 +448,15 @@ if (item.link) {
         progressFill.style.width = `${percent}%`;
         if (elapsed >= DISPLAY_TIME) goNext();
       }
-      animationFrame = requestAnimationFrame(updateProgress);
+      requestAnimationFrame(updateProgress);
     }
 
     document.getElementById("nextButton").addEventListener("click", goNext);
     document.getElementById("previousButton").addEventListener("click", goPrevious);
+
     hideBoughtButton.textContent = hideBought ? "Show Bought" : "Hide Bought";
     hideBoughtButton.setAttribute("aria-pressed", String(hideBought));
+
     hideBoughtButton.addEventListener("click", () => {
       hideBought = !hideBought;
       hideBoughtButton.textContent = hideBought ? "Show Bought" : "Hide Bought";
@@ -398,8 +464,10 @@ if (item.link) {
       currentIndex = 0;
       render();
     });
+
     pauseButton.addEventListener("click", () => {
       isPaused = !isPaused;
+
       if (isPaused) {
         elapsedBeforePause += Date.now() - startedAt;
         pauseButton.textContent = "Play";
