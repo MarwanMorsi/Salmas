@@ -98,6 +98,22 @@
       text-align: center;
       text-transform: uppercase;
     }
+    .product-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      padding: 0 14px;
+      border-radius: 18px;
+      background: #a92d73;
+      color: white;
+      text-decoration: none;
+      font: 600 10px Arial, sans-serif;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      transition: background .2s, transform .2s;
+    }
+    .product-link:hover { background: #7a2855; transform: translateY(-1px); }
     .item-status {
       display: inline-flex;
       align-items: center;
@@ -113,6 +129,11 @@
       line-height: 1;
     }
     .item-card.current { z-index: 3; opacity: 1; transform: translateX(0) scale(1); filter: none; }
+    .item-card.entering { animation: card-arrive .55s cubic-bezier(.2,.75,.25,1) both; }
+    @keyframes card-arrive {
+      from { opacity: 0; transform: translateY(14px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
     .item-card.previous { z-index: 2; opacity: .42; transform: translateX(-310px) scale(.55); filter: blur(.3px); }
     .item-card.next { z-index: 2; opacity: .42; transform: translateX(310px) scale(.55); filter: blur(.3px); }
     .item-card.hidden-left { opacity: 0; transform: translateX(-520px) scale(.4); }
@@ -147,6 +168,17 @@
       overflow: hidden;
     }
     .progress-fill { height: 100%; width: 0; background: #fff; border-radius: inherit; }
+    #hideBoughtButton {
+      width: auto;
+      min-width: 120px;
+      height: 38px;
+      margin-top: 14px;
+      padding: 0 18px;
+      border-radius: 24px;
+      font: 11px Arial, sans-serif;
+      letter-spacing: .10em;
+      text-transform: uppercase;
+    }
     .hint { margin-top: 30px; color: rgba(255,255,255,.88); font: 11px Arial, sans-serif; letter-spacing: .06em; text-align: center; }
     @media (max-width: 650px) {
       header { padding-top: 32px; }
@@ -165,7 +197,7 @@
 <body>
   <header>
     <h1>Salma's Wishlist</h1>
-    <p class="subtitle">"البطل بطل من غير مصروف" <br>  رفاعي الدسوقي -</p>
+    <p class="subtitle">البطل بطل من غير مصروف "  - رفاعي الدسوقي "</p>
   </header>
 
   <main>
@@ -177,6 +209,7 @@
     </div>
     <div class="counter" id="counter">01 / 04</div>
     <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    <button id="hideBoughtButton" type="button" aria-pressed="false">Hide Bought</button>
     <p class="hint">🎀اللهم باركلي اصل سلمى فشختنى🎀</p>
   </main>
 
@@ -185,41 +218,63 @@
       ADD YOUR WISHLIST ITEMS HERE.
       Copy one item line, paste it underneath, and change the image and name.
 
-      { image: "images/item-name.jpg", name: "Item name" },
-      You can also use a full image URL instead of a local image path.
+      { image: "images/item-name.jpg", name: "Item name", link: "https://store.com/product" },
+      The link is optional. You can also use a full image URL instead of a local image path.
     */
     const wishlistItems = [
-{ image: "PJ.png", name: "Pink Jacket", done: false },
-{ image: "Bs.png", name: "Brown Set", done: false },
-{ image: "gsp.png", name: "Grey Sweatpants", done: true },
-{ image: "Clogs.png", name: "Clogs (multi color)", done: false },
-{ image: "DC.png", name: "Digital Camera", done: false },
-{ image: "1999fhshoes.png", name: "Shoes", done: false },
-{ image: "Case.png", name: "Case", done: true },
-{ image: "SB.png", name: "Shoulder Bag", done: false },
-{ image: "CM.png", name: "Car Mat", done: false },
-{ image: "RC.png", name: "Redbull Cup", done: false },
-{ image: "Eilik.png", name: "Eilik", done: false },
-{ image: "BB.png", name: "Black No-Buckle Belt", done: false },
-{ image: "OBC.png", name: "Owala", done: false },
-{ image: "MLC.png", name: "Mosaic Light Cube", done: false },
+
+{ image: "Bs.png", name: "Brown Set", done: false, link: "https://www.nothing-personal.com/products/np-58-zip-up-low-pwr"},
+
+{ image: "PJ.png", name: "Pink Jacket", done: false, link: ""},
+
+{ image: "gsp.png", name: "Grey Sweatpants", done: true, link: "https://rayoreg.com/products/sweatpants-grey"},
+
+{ image: "PF1.png", name: "Pink F1 Jacket", done: false, link: "https://jerseyasylum.com/product/ferrari-jacket-pink/"},
+
+{ image: "Clogs.png", name: "Clogs (multi color)", done: false, link: "https://shozanaa.com/products/clogs-black"},
+
+{ image: "DC.png", name: "Digital Camera", done: false, link: ""},
+
+{ image: "1999fhshoes.png", name: "Shoes", done: false, link: "https://1999fh.myshopify.com/products/c?variant=46944508182677"},
+
+{ image: "Case.png", name: "Case", done: true, link: "https://kartal.com.im/products/case-uv-72?variant=42380840534087"},
+
+{ image: "SB.png", name: "Shoulder Bag", done: false, link: "https://momo-eg.com/collections/best-sellers/products/w-sld029?variant=50642211733659"},
+
+{ image: "CM.png", name: "Car Mat", done: false, link: "https://samircaraccessories.com/products/premium-waterproof-car-mats?variant=47793797431514"},
+
+{ image: "RC.png", name: "Redbull Cup", done: false, link: "https://articastore.net/products/redbull-cup"},
+
+{ image: "Eilik.png", name: "Eilik", done: false, link: "https://echotecheg.com/product/eilik-robot-a-little-desktop-companion-pink/"},
+
+{ image: "BB.png", name: "Black No-Buckle Belt", done: false, link: "https://beltoun.store/products/belt"},
+
+{ image: "OBC.png", name: "Owala", done: false, link: "https://purplyeg.com/products/black-cheery"},
+
+{ image: "MLC.png", name: "Mosaic Light Cube", done: false, link: "https://one80eg.com/"},
 ];
 
     const stage = document.getElementById("stage");
     const counter = document.getElementById("counter");
     const progressFill = document.getElementById("progressFill");
     const pauseButton = document.getElementById("pauseButton");
+    const hideBoughtButton = document.getElementById("hideBoughtButton");
     const DISPLAY_TIME = 4500; // Change this to control how long each item stays (milliseconds).
 
     let currentIndex = 0;
+    let hideBought = true;
     let isPaused = false;
+
+    function getVisibleItems() {
+      return hideBought ? wishlistItems.filter(item => !item.done) : wishlistItems;
+    }
     let startedAt = Date.now();
     let elapsedBeforePause = 0;
     let animationFrame;
 
     function makeCard(item, position) {
       const card = document.createElement("article");
-      card.className = `item-card ${position}`;
+      card.className = `item-card ${position}${position === "current" ? " entering" : ""}`;
       const img = document.createElement("img");
       img.src = item.image;
       img.alt = item.name || "Wishlist item";
@@ -232,6 +287,21 @@
       const name = document.createElement("div");
       name.className = "item-name";
       name.textContent = item.name || "Wishlist item";
+
+      let productLink = null;
+
+if (item.link) {
+    productLink = document.createElement("a");
+    productLink.className = "product-link";
+    productLink.href = item.link;
+    productLink.target = "_blank";
+    productLink.rel = "noopener noreferrer";
+    productLink.textContent = "View Product";
+} else {
+    productLink = document.createElement("span");
+    productLink.className = "product-link";
+    productLink.textContent = "No Store Found Yet";
+}
 
       if (item.done) {
         const status = document.createElement("div");
@@ -246,23 +316,31 @@
       } else {
         card.append(img, name);
       }
+      if (productLink) card.append(productLink);
       return card;
     }
 
     function render(direction = "next") {
       stage.replaceChildren();
-      if (!wishlistItems.length) {
-        stage.textContent = "Add your first item in the wishlistItems list.";
+      const visibleItems = getVisibleItems();
+
+      if (!visibleItems.length) {
+        stage.textContent = "No items to show.";
         counter.textContent = "00 / 00";
+        progressFill.style.width = "0%";
+        elapsedBeforePause = 0;
+        startedAt = Date.now();
         return;
       }
-      const total = wishlistItems.length;
+
+      currentIndex = ((currentIndex % visibleItems.length) + visibleItems.length) % visibleItems.length;
+      const total = visibleItems.length;
       const previousIndex = (currentIndex - 1 + total) % total;
       const nextIndex = (currentIndex + 1) % total;
 
-      if (total > 1) stage.append(makeCard(wishlistItems[previousIndex], "previous"));
-      stage.append(makeCard(wishlistItems[currentIndex], "current"));
-      if (total > 2) stage.append(makeCard(wishlistItems[nextIndex], "next"));
+      if (total > 1) stage.append(makeCard(visibleItems[previousIndex], "previous"));
+      stage.append(makeCard(visibleItems[currentIndex], "current"));
+      if (total > 2) stage.append(makeCard(visibleItems[nextIndex], "next"));
 
       counter.textContent = `${String(currentIndex + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
       progressFill.style.width = "0%";
@@ -271,13 +349,16 @@
     }
 
     function goNext() {
-      if (!wishlistItems.length) return;
-      currentIndex = (currentIndex + 1) % wishlistItems.length;
+      const visibleItems = getVisibleItems();
+      if (!visibleItems.length) return;
+      currentIndex = (currentIndex + 1) % visibleItems.length;
       render("next");
     }
+
     function goPrevious() {
-      if (!wishlistItems.length) return;
-      currentIndex = (currentIndex - 1 + wishlistItems.length) % wishlistItems.length;
+      const visibleItems = getVisibleItems();
+      if (!visibleItems.length) return;
+      currentIndex = (currentIndex - 1 + visibleItems.length) % visibleItems.length;
       render("previous");
     }
 
@@ -293,6 +374,15 @@
 
     document.getElementById("nextButton").addEventListener("click", goNext);
     document.getElementById("previousButton").addEventListener("click", goPrevious);
+    hideBoughtButton.textContent = hideBought ? "Show Bought" : "Hide Bought";
+    hideBoughtButton.setAttribute("aria-pressed", String(hideBought));
+    hideBoughtButton.addEventListener("click", () => {
+      hideBought = !hideBought;
+      hideBoughtButton.textContent = hideBought ? "Show Bought" : "Hide Bought";
+      hideBoughtButton.setAttribute("aria-pressed", String(hideBought));
+      currentIndex = 0;
+      render();
+    });
     pauseButton.addEventListener("click", () => {
       isPaused = !isPaused;
       if (isPaused) {
